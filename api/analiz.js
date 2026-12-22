@@ -58,6 +58,9 @@ async function analizEtGemini(apiKey, metin) {
     system_instruction: SYSTEM_PROMPT,
     input: `İncelenecek iddia/soru:\n"""\n${metin}\n"""`,
     store: false,
+    generation_config: {
+      thinking_level: "low",
+    },
     response_format: {
       type: "text",
       mime_type: "application/json",
