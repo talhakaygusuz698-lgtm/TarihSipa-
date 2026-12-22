@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TarihSipai - Tarihsel Bilgi Doğrulama ve Analiz Motoru</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Playfair Display', Georgia, serif;
+            background: #2b1f17 url('https://www.transparenttextures.com/patterns/aged-paper.png');
+            color: #3c2a1e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 15px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 15px; left: 15px; right: 15px; bottom: 15px;
+            border: 2px solid #c5a059;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .parchment-card {
+            background: #f4e8c1 url('https://www.transparenttextures.com/patterns/parchment.png');
+            border: 12px solid #5a3d28;
+            border-image: linear-gradient(to bottom right, #8c6239, #3b2314, #8c6239) 1;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7), inset 0 0 50px rgba(100, 60, 20, 0.3);
+            max-width: 780px;
+            width: 100%;
+            padding: 45px 35px;
+            position: relative;
+            border-radius: 4px;
+        }
+
+        .corner-ornament {
+            position: absolute;
+            width: 45px; height: 45px;
+            border: 3px solid #c5a059;
+            pointer-events: none;
+        }
+        .top-left { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+        .top-right { top: 8px; right: 8px; border-left: none; border-bottom: none; }
+        .bottom-left { bottom: 8px; left: 8px; border-right: none; border-top: none; }
+        .bottom-right { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+        .header { text-align: center; margin-bottom: 30px; }
+
+        .seal {
+            width: 70px; height: 70px;
+            background: #8b0000;
+            border: 3px solid #d4af37;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 15px auto;
+            color: #d4af37; font-size: 32px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 32px; color: #4a2e1b;
+            text-transform: uppercase; letter-spacing: 2px;
+            text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.6);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-style: italic; font-size: 15px; color: #6e472b;
+            border-bottom: 1px solid #c5a059; display: inline-block; padding-bottom: 5px;
+        }
+
+        .input-group { margin-bottom: 25px; text-align: left; }
+
+        label {
+            display: block; font-family: 'Cinzel', serif;
+            font-size: 14px; font-weight: 700; color: #4a2e1b; margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%; height: 120px;
+            background: rgba(255, 253, 245, 0.8);
+            border: 2px solid #a88352; border-radius: 4px; padding: 12px;
+            font-family: 'Playfair Display', serif; font-size: 16px; color: #2b1f17;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.1); outline: none;
+        }
+
+        .btn-container { text-align: center; }
+
+        button {
+            background: linear-gradient(to bottom, #8c6239, #5a3d28);
+            color: #f4e8c1; font-family: 'Cinzel', serif;
+            font-size: 16px; font-weight: 700; padding: 14px 35px;
+            border: 2px solid #d4af37; border-radius: 4px; cursor: pointer;
+            letter-spacing: 1px; text-shadow: 1px 1px 2px #000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: all 0.3s ease;
+        }
+
+        button:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #a07244, #6e4b32);
+            transform: translateY(-2px);
+        }
+
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        #loader {
+            display: none;
+            margin-top: 20px;
+            font-family: 'Cinzel', serif;
+            color: #8c6239;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        #result {
+            margin-top: 30px; padding: 22px; border-radius: 4px;
+            display: none; animation: fadeIn 0.5s ease-in-out; text-align: left;
+            background: rgba(255, 253, 245, 0.95);
+            border: 2px solid #a88352;
+            color: #2b1f17;
+            line-height: 1.6;
+        }
+
+        #result hr { margin: 12px 0; border: none; border-top: 1px solid rgba(168, 131, 82, 0.4); }
+        #result .section-text { margin-top: 4px; margin-bottom: 12px; }
+        #result .perception { color: #5a3d28; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            border-radius: 3px;
+            margin-bottom: 12px;
+        }
+        .status-true { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .status-false { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .status-partial { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        .status-unknown { background: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="parchment-card">
+        <div class="corner-ornament top-left"></div>
+        <div class="corner-ornament top-right"></div>
+        <div class="corner-ornament bottom-left"></div>
+        <div class="corner-ornament bottom-right"></div>
+
+        <div class="header">
+            <div class="seal">📜</div>
+            <h1>TarihSipai</h1>
+            <div class="subtitle">Tarihsel Bilgi Doğrulama ve Analiz Motoru</div>
+        </div>
+
+        <div class="input-group">
+            <label for="textInput">Sorgulamak İstediğiniz Tarihi Bilgi veya İddia:</label>
+            <textarea id="textInput" maxlength="600" placeholder="Doğruluğunu merak ettiğiniz bir tarihi bilgiyi yazın... (Örn: Napolyon kısa boylu muydu? / Kolomb Amerika'yı ilk keşfeden kişi midir? / Osmanlı'da matbaa neden geç geldi?)"></textarea>
+        </div>
+
+        <div class="btn-container">
+            <button id="analizBtn" onclick="analizEt()">⚖️ Bilgiyi Tart ve Analiz Et</button>
+        </div>
+
+        <div id="loader">⏳ Arşivler ve Tarihsel Analiz Modeli Çalışıyor... Lütfen Bekleyiniz.</div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const DURUMLAR = {
+            dogru:    { etiket: "✅ DOĞRU",                  sinif: "status-true" },
+            yanlis:   { etiket: "❌ YANLIŞ",                 sinif: "status-false" },
+            kismen:   { etiket: "⚠️ KISMEN DOĞRU / EKSİK",   sinif: "status-partial" },
+            belirsiz: { etiket: "🔍 DEĞERLENDİRİLEMEDİ",     sinif: "status-unknown" }
+        };
+
+        function el(tag, className, text) {
+            const e = document.createElement(tag);
+            if (className) e.className = className;
+            if (text !== undefined) e.textContent = text; // textContent: XSS'e karşı güvenli
+            return e;
+        }
+
+        function baslik(metin) {
+            const p = el("p");
+            p.appendChild(el("strong", null, metin));
+            return p;
+        }
+
+        function sonucuGoster(veri) {
+            const sonucAlani = document.getElementById("result");
+            sonucAlani.replaceChildren();
+
+            const d = DURUMLAR[veri.durum] || DURUMLAR.belirsiz;
+            sonucAlani.appendChild(el("div", "status-badge " + d.sinif, d.etiket));
+
+            const skor = Number.isFinite(Number(veri.skor)) ? Math.round(Number(veri.skor)) : null;
+            const skorSatiri = el("p");
+            skorSatiri.appendChild(el("strong", null, "📊 Doğruluk ve Güvenilirlik Skoru: "));
+            skorSatiri.appendChild(document.createTextNode(
+                skor === null ? "—" : "%" + skor + (veri.skor_aciklama ? " (" + veri.skor_aciklama + ")" : "")
+            ));
+            sonucAlani.appendChild(skorSatiri);
+
+            sonucAlani.appendChild(el("hr"));
+            sonucAlani.appendChild(baslik("🤔 İnsanlar Neden Böyle Biliniyor/Zannediyor?"));
+            sonucAlani.appendChild(el("p", "section-text perception", veri.algi || "—"));
+
+            sonucAlani.appendChild(baslik("📖 Tarihsel Gerçek ve İnceleme:"));
+            sonucAlani.appendChild(el("p", "section-text", veri.gercek || "—"));
+
+            sonucAlani.style.display = "block";
+        }
+
+        function hataGoster(mesaj) {
+            const sonucAlani = document.getElementById("result");
+            sonucAlani.replaceChildren(
+                el("div", "status-badge status-false", "⚠️ HATA"),
+                el("p", null, mesaj)
+            );
+            sonucAlani.style.display = "block";
+        }
+
+        async function analizEt() {
+            const metin = document.getElementById("textInput").value.trim();
+            const sonucAlani = document.getElementById("result");
+            const loader = document.getElementById("loader");
+            const btn = document.getElementById("analizBtn");
+
+            if (!metin) {
+                hataGoster("Lütfen incelemek üzere tarihi bir bilgi veya soru giriniz!");
+                return;
+            }
+
+            sonucAlani.style.display = "none";
+            loader.style.display = "block";
+            btn.disabled = true;
+
+            try {
+                const yanit = await fetch("/api/analiz", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ metin })
+                });
+
+                const veri = await yanit.json().catch(() => ({}));
+
+                if (!yanit.ok) {
+                    throw new Error(veri.hata || "Beklenmeyen bir hata oluştu.");
+                }
+
+                sonucuGoster(veri);
+            } catch (err) {
+                hataGoster(err.message || "Sunucuya ulaşılamadı. Lütfen tekrar deneyin.");
+            } finally {
+                loader.style.display = "none";
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+</html>

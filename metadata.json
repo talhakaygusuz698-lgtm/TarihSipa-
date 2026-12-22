@@ -1,0 +1,8 @@
+{
+  "name": "TarihSipai",
+  "description": "Tarihsel Bilgi Doğrulama ve Analiz Motoru",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
